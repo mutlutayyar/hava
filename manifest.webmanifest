@@ -1,1 +1,1 @@
-{"name":"Hava","short_name":"Hava","lang":"tr","start_url":"./","scope":"./","display":"standalone","background_color":"#1c5fa8","theme_color":"#1c5fa8","icons":[{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-180.png","sizes":"180x180","type":"image/png"}]}
+{"name":"Hava","short_name":"Hava","lang":"tr","start_url":"./","scope":"./","display":"standalone","background_color":"#1b2436","theme_color":"#1b2436","icons":[{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-180.png","sizes":"180x180","type":"image/png"}]}

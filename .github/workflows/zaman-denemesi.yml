@@ -1,0 +1,11 @@
+# Geçici: GitHub zamanlayıcısının bu depoda çalıştığını görmek için. Sonra silinecek.
+name: Zaman denemesi
+on:
+  schedule:
+    - cron: '4,11,18,26,33,41,48,56 * * * *'
+permissions: {}
+jobs:
+  deneme:
+    runs-on: ubuntu-latest
+    steps:
+      - run: date -u

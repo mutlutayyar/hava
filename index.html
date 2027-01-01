@@ -81,18 +81,23 @@ dialog{--ink:#fff;--soft:#ffffffd9;--line:#ffffff2b}
 /* alttaki konum menüsü */
 nav{left:0;right:0;width:max-content;max-width:calc(100% - 48px);padding:0;border-radius:27px;z-index:4}
 nav #yer{height:54px;padding:0 20px 0 22px;border-radius:27px;font-size:17px;font-weight:600;gap:9px;max-width:100%}#yer span{overflow:hidden;text-overflow:ellipsis}nav #yer svg{width:17px;height:17px;flex:none}nav #yer .ok{width:20px;height:20px;opacity:.75;transition:transform .22s}#yer[aria-expanded=true] .ok{transform:rotate(180deg)}
-#perde{position:fixed;inset:0;z-index:3;background:#0a122052;animation:gel .2s}
-#menu{position:fixed;z-index:4;left:16px;right:16px;max-width:400px;margin:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 64px);max-height:min(66vh,540px);overflow:hidden;display:flex;flex-direction:column;border-radius:32px;padding:8px;color:var(--ink);background:linear-gradient(160deg,#ffffff24,#ffffff08 45%,#ffffff12),var(--navbg);border:1px solid #ffffff3d;box-shadow:inset 0 1.5px 1px #ffffff52,0 24px 60px #0509148c;transform-origin:50% 100%;animation:menu .24s cubic-bezier(.2,.9,.3,1.15)}
-#menu[hidden],#perde[hidden]{display:none}@keyframes gel{from{opacity:0}}@keyframes menu{from{opacity:0;transform:translateY(18px) scale(.92)}}@media(prefers-reduced-motion:reduce){#menu,#perde{animation:none}#yer .ok{transition:none}}
+#perde{position:fixed;inset:0;z-index:3;background:#0a122052}
+#menu{position:fixed;z-index:4;left:16px;right:16px;max-width:400px;margin:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 64px);max-height:min(66vh,540px);overflow:hidden;display:flex;flex-direction:column;border-radius:32px;padding:8px;color:var(--ink);background:linear-gradient(160deg,#ffffff24,#ffffff08 45%,#ffffff12),var(--navbg);border:1px solid #ffffff3d;box-shadow:inset 0 1.5px 1px #ffffff52,0 24px 60px #0509148c}
 #menu #tabs{display:block;overflow-y:auto;border-radius:24px;flex:0 1 auto}
 #menu button{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 16px;border-radius:24px;text-align:left}
 #menu button[aria-current=true]{background:var(--on);box-shadow:inset 0 0 0 1px var(--line)}#menu .ad{flex:1;font-size:17px;font-weight:600;line-height:1.25}#menu .ad small{display:block;font-size:13px;font-weight:500;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#menu .pin{width:13px;height:13px;margin-left:7px;vertical-align:-1px}#menu b{font-size:23px;font-weight:500;min-width:44px;text-align:right}
 #menu #add{width:100%;min-height:52px;margin-top:6px;padding:8px 16px;font-weight:600;border-radius:0 0 24px 24px;border-top:1px solid var(--line)}#add svg{width:20px;height:20px}
 [data-sky=sunny] #menu{border-color:#fff;box-shadow:0 24px 60px #5a3c1447}[data-sky=sunny] #menu button[aria-current=true]{background:#1f2c3f14}[data-sky=sunny] #perde{background:#1f2c3f33}
-/* saydam cam: arkadaki gökyüzü bulanık hâliyle görünür */
-#menu,nav{background:linear-gradient(160deg,#ffffff38,#ffffff0a 45%,#ffffff1a),var(--cam);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5)}
+/* saydam cam: menü açılınca yazılar geri çekilir, arkada yalnız gökyüzü kalır. Canlı bulanıklık yok, bu yüzden takılmaz. */
+#menu,nav{background:linear-gradient(160deg,#ffffff38,#ffffff0a 45%,#ffffff1a),var(--cam)}nav{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}.menulu nav{-webkit-backdrop-filter:none;backdrop-filter:none}
 :root{--cam:#16203a52}[data-sky=snow],[data-sky=fog],[data-sky=cloud],[data-sky=day],[data-sky=morning],[data-sky=gold]{--cam:#1a264470}[data-sky=sunny]{--cam:#ffffff4d}
-#menu{text-shadow:0 1px 10px var(--shade)}#menu .ad small{color:var(--ink);opacity:.88}#perde{background:#0a122024}[data-sky=sunny] #perde{background:#ffffff1f}
+#menu{text-shadow:0 1px 10px var(--shade)}#menu .ad small{color:var(--ink);opacity:.88}#perde,[data-sky=sunny] #perde{background:none;touch-action:none;visibility:hidden}.menulu #perde{visibility:visible}#menu #tabs{overscroll-behavior:contain}
+/* düğmenin içinden büyür, kapanınca düğmeye geri döner: yalnız transform ve opacity */
+#menu{transform-origin:50% calc(100% + 37px);transform:scale(.24);opacity:0;visibility:hidden;will-change:transform,opacity;backface-visibility:hidden;transition:transform .26s cubic-bezier(.5,0,.75,.4),opacity .18s .07s linear,visibility 0s .27s}
+.menulu #menu{transform:none;opacity:1;visibility:visible;transition:transform .4s cubic-bezier(.3,1.42,.5,1),opacity .13s linear,visibility 0s}
+main{transition:opacity .24s .1s ease}.menulu main{opacity:.1;transition-delay:0s}#menu :focus-visible{outline-offset:-2px}
+nav #yer{transition:transform .18s ease}nav #yer:active{transform:scale(.95)}
+@media(prefers-reduced-motion:reduce){#menu,.menulu #menu{transform:none;transition:opacity .12s linear,visibility 0s}main,nav #yer,#yer .ok{transition:none}}
 </style></head><body>
 <div id="sky" aria-hidden="true"><canvas id="live"></canvas></div>
 <main>
@@ -108,7 +113,7 @@ nav #yer{height:54px;padding:0 20px 0 22px;border-radius:27px;font-size:17px;fon
 </div>
 <footer>Veri: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Harita: Natural Earth. Konumun yaklaşık olarak Open-Meteo’ya ve yer adı için BigDataCloud’a gönderilir. <span id="stamp"></span></footer>
 </main>
-<div id="perde" hidden></div><div id="menu" role="dialog" aria-label="Konum ve şehirler" hidden><div id="tabs"></div><button id="add"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>Şehir ekle veya sil</button></div>
+<div id="perde"></div><div id="menu" role="dialog" aria-label="Konum ve şehirler" inert><div id="tabs"></div><button id="add"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>Şehir ekle veya sil</button></div>
 <nav aria-label="Konum"><button id="yer" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu"></button></nav>
 <dialog id="dlg" aria-label="Şehirler"><div class="top"><h2>Şehirler</h2><button id="close">Bitti</button></div><input id="q" type="search" placeholder="Şehir ara" aria-label="Şehir ara" autocomplete="off" enterkeyhint="search"><p id="qmsg" role="status"></p><div id="found"></div><div id="mine"></div></dialog>
 <script src="bildirim.js"></script>
@@ -180,7 +185,7 @@ const sky=(()=>{const cv=$('live'),still=matchMedia('(prefers-reduced-motion:red
  const rgb=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)/255);
  const paint=()=>{if(!ok||!st)return;const w=Math.round(cv.clientWidth*scale),h=Math.round(cv.clientHeight*scale);if(!w)return;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}
   const T=self.__T??(performance.now()-t0)/1000%3600+20;gl.uniform2f(loc.R,w,h);[['T',T],['C',st.c],['K',st.k],['N',st.n],['F',st.f]].forEach(([k,v])=>gl.uniform1f(loc[k],v));'ABDGLQ'.split('').forEach((k,i)=>gl.uniform3fv(loc[k],st.tone[i]));gl.drawArrays(gl.TRIANGLES,0,3)};
- const tick=t=>{raf=requestAnimationFrame(tick);const dt=t-last,want=scrollY>innerHeight*.7?120:32;if(dt<want)return;if(want===32&&dt<400){slow=slow*.95+dt*.05;if(slow>52&&scale>.4){scale*=.8;slow=33}}last=t;paint()};
+ const tick=t=>{raf=requestAnimationFrame(tick);const dt=t-last,want=scrollY>innerHeight*.7?120:32;if(dt<want||t<(self.__dur||0))return;if(want===32&&dt<400){slow=slow*.95+dt*.05;if(slow>52&&scale>.4){scale*=.8;slow=33}}last=t;paint()};
  const go=()=>{cancelAnimationFrame(raf);if(!ok||document.hidden)return;if(still.matches||self.__T!=null)paint();else raf=requestAnimationFrame(tick)};
  document.addEventListener('visibilitychange',go);still.addEventListener('change',go);addEventListener('resize',go);self.__paint=paint;
  return s=>{st={...s,tone:TONES[s.wx||s.ph].map((c,i)=>{const a=rgb(c),b=rgb(TONES[s.ph][i]),m=s.wx?s.n?.55:.22:0;return a.map((v,j)=>v*(1-m)+b[j]*m)})};go()}})();
@@ -261,7 +266,7 @@ const harita=(()=>{const el=$('ruzgar'),[tb,cv]=el.querySelectorAll('canvas'),my
  const dur=()=>{cancelAnimationFrame(raf);raf=0};
  const basla=async()=>{dur();if(!p||!gorunur||document.hidden||!cv.clientWidth)return;const q=p,id=q.lat+','+q.lon+','+cv.clientWidth;if(cizili!==id){cizili=id;tb.getContext('2d')?.clearRect(0,0,tb.width,tb.height);cv.getContext('2d')?.clearRect(0,0,cv.width,cv.height);document.fonts?.ready.then(()=>taban(q))}
   let d;try{d=await al(q);$('hnot').textContent=''}catch{$('hnot').textContent='Rüzgâr verisi alınamadı.';return}if(q!==p||!gorunur)return;const c=kur(cv),W=cv.clientWidth,H=cv.clientHeight;if(!c)return;par=Array.from({length:210},()=>yeni(W,H));
-  if(still.matches){for(let i=0;i<26;i++)adim(c,d.r,W,H);return}dur();const tik=t=>{raf=requestAnimationFrame(tik);if(t-son<32)return;son=t;adim(c,d.r,W,H)};raf=requestAnimationFrame(tik)};
+  if(still.matches){for(let i=0;i<26;i++)adim(c,d.r,W,H);return}dur();const tik=t=>{raf=requestAnimationFrame(tik);if(t-son<32||t<(self.__dur||0))return;son=t;adim(c,d.r,W,H)};raf=requestAnimationFrame(tik)};
  if('IntersectionObserver' in self)new IntersectionObserver(e=>{gorunur=e.at(-1).isIntersecting;gorunur?basla():dur()},{rootMargin:'80px'}).observe(el);document.addEventListener('visibilitychange',()=>document.hidden?dur():basla());addEventListener('resize',()=>{if(gorunur)basla()});
  return(q,hiz)=>{$('hiz').innerHTML=`<b>${num(hiz)}</b><span>${esc(q.name.split(',')[0])}</span>`;if(p&&p.lat===q.lat&&p.lon===q.lon)return;p=q;if(gorunur)basla()}})();
 const placeOf=id=>id==='here'?here&&{...HERE,...here}:cities.find(c=>c.id===id);
@@ -276,8 +281,13 @@ const PIN='<svg class="pin" viewBox="0 0 20 20" fill="currentColor" aria-hidden=
 const simdi=id=>{const w=cache[id];if(w&&Date.now()/1000-w.at<5400){const i=w.h.time.findLastIndex(t=>t<=Date.now()/1000);if(i>=0)return{t:w.h.temperature_2m[i],c:w.h.weather_code[i],g:w.h.is_day[i]}}return anlik[id]};
 const tabs=()=>{const p=placeOf(sel);$('yer').innerHTML=(sel==='here'?PIN:'')+`<span>${esc((p?.name??'Konumum').split(',')[0])}</span><svg class="ok" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.500 12L10 7.500l4.500 4.500"/></svg>`;
  $('tabs').innerHTML=[HERE,...cities].map(c=>{const n=simdi(c.id),b=c.id==='here';return `<button data-id="${esc(c.id)}" aria-current="${c.id===sel}"><span class="ad">${b?'Konumum':esc(c.name.split(',')[0])}${b?PIN:''}${b&&here?.name&&here.name!=='Konumum'?`<small>${esc(here.name)}</small>`:n?.c!=null?`<small>${word(n.c)}</small>`:''}</span>${n?.c!=null?icon(n.c,n.g)+`<b>${deg(n.t)}</b>`:''}</button>`}).join('')};
-const menu=ac=>{const m=$('menu'),y=$('yer');if(ac===!m.hidden)return;m.hidden=$('perde').hidden=!ac;y.setAttribute('aria-expanded',ac);if(!ac){y.focus({preventScroll:true});return}tabs();const b=$('tabs').querySelector('[aria-current=true]');b?.scrollIntoView({block:'nearest'});b?.focus({preventScroll:true});
- const ek=[HERE,...cities].map(c=>placeOf(c.id)).filter(p=>p&&!simdi(p.id));if((ek.length||Date.now()-anlikAt>900000)&&cities.length){const l=[HERE,...cities].map(c=>placeOf(c.id)).filter(Boolean);anlikAt=Date.now();getJson(`https://api.open-meteo.com/v1/forecast?latitude=${l.map(p=>p.lat.toFixed(2))}&longitude=${l.map(p=>p.lon.toFixed(2))}&current=temperature_2m,weather_code,is_day`).then(j=>{[].concat(j).forEach((x,i)=>{const c=x.current;if(l[i])anlik[l[i].id]={t:c.temperature_2m,c:c.weather_code,g:c.is_day}});if(!m.hidden){const o=document.activeElement?.dataset?.id;tabs();if(o)[...$('tabs').children].find(b=>b.dataset.id===o)?.focus({preventScroll:true})}}).catch(()=>{})}};
+// Derece ve hava önceden alınır; menü hareket ederken içi yeniden çizilmez.
+const HAREKET=420;let acik=false,oynar=0;
+const anlikAl=async()=>{const l=[HERE,...cities].map(c=>placeOf(c.id)).filter(Boolean);if(!cities.length||!l.some(p=>!simdi(p.id))&&Date.now()-anlikAt<900000||Date.now()-anlikAt<20000)return;anlikAt=Date.now();
+ try{const j=[].concat(await getJson(`https://api.open-meteo.com/v1/forecast?latitude=${l.map(p=>p.lat.toFixed(2))}&longitude=${l.map(p=>p.lon.toFixed(2))}&current=temperature_2m,weather_code,is_day`));j.forEach((x,i)=>{const c=x.current;if(l[i])anlik[l[i].id]={t:c.temperature_2m,c:c.weather_code,g:c.is_day}});
+  const kalan=oynar-performance.now();if(kalan>0)await new Promise(r=>setTimeout(r,kalan));const o=document.activeElement?.dataset?.id;tabs();if(o)[...$('tabs').children].find(b=>b.dataset.id===o)?.focus({preventScroll:true})}catch{}};
+const menu=ac=>{if(ac===acik)return;const m=$('menu'),y=$('yer');if(ac)tabs();acik=ac;oynar=self.__dur=performance.now()+HAREKET;m.inert=!ac;y.setAttribute('aria-expanded',ac);document.documentElement.classList.toggle('menulu',ac);
+ if(!ac){y.focus({preventScroll:true});return}$('tabs').scrollTop=0;setTimeout(()=>{if(acik)$('tabs').querySelector('[aria-current=true]')?.focus({preventScroll:true})},HAREKET);anlikAl()};
 const draw=()=>{tabs();const p=placeOf(sel),w=cache[sel];$('msg').innerHTML=note;$('name').textContent=p?.name??'Konumum';$('body').hidden=!w;
  if(!w){$('temp').textContent='';$('word').textContent=$('feel').textContent=$('alert').innerHTML='';$('when').textContent=busy?'Yükleniyor':'';return}
  const now=Date.now()/1000,h=w.h,d=w.d,z=w.z,i=Math.max(0,h.time.findLastIndex(t=>t<=now)),k=Math.max(0,d.time.findLastIndex(t=>t<=now)),c=h.weather_code[i]??3;
@@ -302,9 +312,9 @@ const refresh=async force=>{const id=sel;note='';
  const p=placeOf(id);if(!p){busy=0;return draw()}
  if(!force&&cache[id]&&Date.now()/1000-cache[id].at<600){busy=0;return draw()}
  busy=1;draw();try{cache[id]=await load(p);for(const k in cache)if(k!=='here'&&!cities.some(c=>c.id===k))delete cache[k];store.set('cache',cache)}catch{note=(cache[id]?'Yeni veri alınamadı, eski veri gösteriliyor.':'Veri alınamadı. İnternet bağlantını kontrol et.')+' <button data-reload>Yeniden dene</button>'}
- busy=0;if(sel===id)draw()};
+ busy=0;if(sel===id)draw();anlikAl()};
 const pick=id=>{sel=id;openDay=null;scrollTo(0,0);refresh(id==='here')};
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){menu(false);pick(b.dataset.id)}};$('yer').onclick=()=>menu($('menu').hidden);$('perde').onclick=()=>menu(false);addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menu').hidden)menu(false)});
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){menu(false);pick(b.dataset.id)}};$('yer').onclick=()=>menu(!acik);$('perde').onclick=()=>menu(false);addEventListener('keydown',e=>{if(e.key==='Escape'&&acik)menu(false)});
 $('msg').onclick=e=>{if(e.target.matches('[data-retry]'))pick('here');else if(e.target.matches('[data-reload]'))refresh(true)};
 let hits=[],timer,seq=0;
 const mine=()=>{$('mine').innerHTML=cities.length?'<h2 style="margin-top:20px">Kayıtlı</h2>'+cities.map((c,i)=>`<div class="row"><button data-go="${i}">${esc(c.name)}</button><button data-del="${i}" aria-label="${esc(c.name)} şehrini sil">Sil</button></div>`).join(''):''};

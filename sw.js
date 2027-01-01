@@ -1,6 +1,6 @@
 // Uygulamanın kendi dosyaları: önce ağ, internet yoksa saklanan kopya. Hava verisine dokunmaz.
 importScripts('bildirim.js');
-const C='hava-15',F=['./','bildirim.js','manifest.webmanifest','damla-180.png','damla-512.png','manrope-latin.woff2','manrope-latin-ext.woff2'];
+const C='hava-16',F=['./','bildirim.js','manifest.webmanifest','damla-180.png','damla-512.png','manrope-latin.woff2','manrope-latin-ext.woff2'];
 addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('hava-')&&x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;

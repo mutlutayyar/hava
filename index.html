@@ -89,6 +89,10 @@ nav #yer{height:54px;padding:0 20px 0 22px;border-radius:27px;font-size:17px;fon
 #menu button[aria-current=true]{background:var(--on);box-shadow:inset 0 0 0 1px var(--line)}#menu .ad{flex:1;font-size:17px;font-weight:600;line-height:1.25}#menu .ad small{display:block;font-size:13px;font-weight:500;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#menu .pin{width:13px;height:13px;margin-left:7px;vertical-align:-1px}#menu b{font-size:23px;font-weight:500;min-width:44px;text-align:right}
 #menu #add{width:100%;min-height:52px;margin-top:6px;padding:8px 16px;font-weight:600;border-radius:0 0 24px 24px;border-top:1px solid var(--line)}#add svg{width:20px;height:20px}
 [data-sky=sunny] #menu{border-color:#fff;box-shadow:0 24px 60px #5a3c1447}[data-sky=sunny] #menu button[aria-current=true]{background:#1f2c3f14}[data-sky=sunny] #perde{background:#1f2c3f33}
+/* saydam cam: arkadaki gökyüzü bulanık hâliyle görünür */
+#menu,nav{background:linear-gradient(160deg,#ffffff38,#ffffff0a 45%,#ffffff1a),var(--cam);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5)}
+:root{--cam:#16203a52}[data-sky=snow],[data-sky=fog],[data-sky=cloud],[data-sky=day],[data-sky=morning],[data-sky=gold]{--cam:#1a264470}[data-sky=sunny]{--cam:#ffffff4d}
+#menu{text-shadow:0 1px 10px var(--shade)}#menu .ad small{color:var(--ink);opacity:.88}#perde{background:#0a122024}[data-sky=sunny] #perde{background:#ffffff1f}
 </style></head><body>
 <div id="sky" aria-hidden="true"><canvas id="live"></canvas></div>
 <main>

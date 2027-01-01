@@ -225,10 +225,10 @@ $('dlg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const {hit,
  else if(del){const [c]=cities.splice(del,1);store.set('cities',cities);mine();if(sel===c.id)pick('here');else tabs()}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(sel==='here'||Date.now()/1000-(cache[sel]?.at??0)>600)});
 setInterval(()=>{if(!document.hidden&&openDay==null)refresh()},300000);
-// Bildirimler: izin bu telefonda açılır, gönderme kodu GitHub'daki gizli anahtara elle yapıştırılır. Kod hiçbir yere gönderilmez.
+// Bildirimler: izin bu telefonda açılır, uygulama kendini yalnız bu göndericiye (Cloudflare, gonderici/) kaydeder.
 const b64=x=>btoa(String.fromCharCode(...new Uint8Array(x))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function yerYaz(){if(here&&'caches' in self)caches.open('bildirim').then(k=>k.put('yer',new Response(JSON.stringify({name:here.name,lat:here.lat,lon:here.lon})))).catch(()=>{})}
-const GIZLI='https://github.com/mutlutayyar/hava/settings/secrets/actions/HAVA';
+const SUNUCU='https://weather-for-mct.mutlucan.workers.dev';
 async function bildirim(hata=''){const el=$('push'),app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;el.hidden=false;yerYaz();
  const ekran=(h,p,x='')=>{el.innerHTML=`<h2>${h}</h2>${hata?`<p class="note"><b>${hata}</b></p>`:''}<p class="note">${p}</p>${x}`};
  if(!app)return ekran('Bildirimler','Sabah 07:50 ve öğlen 12:30 bildirimi için uygulamayı ana ekrana ekle, sonra oradan aç. Safari’de Paylaş’a, sonra Ana Ekrana Ekle’ye dokun.');
@@ -240,13 +240,12 @@ async function bildirim(hata=''){const el=$('push'),app=navigator.standalone===t
   ekran('Bildirimler','Her gün 07:50 ve 12:30’da hava durumu bu uygulamadan gelir.','<button class="ana" id="ac">Bildirimleri aç</button>');
   $('ac').onclick=async()=>{$('ac').disabled=true;try{if(await Notification.requestPermission()!=='granted')return bildirim('İzin verilmedi.');
    if(abone)await abone.unsubscribe();const un=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-   await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:new Uint8Array([4,...un(key.x),...un(key.y)])});await caches.open('bildirim').then(k=>k.delete('geldi'));bildirim()}catch{bildirim('Açılamadı, yeniden dene.')}};return}
- const geldi=await caches.open('bildirim').then(k=>k.match('geldi')).then(r=>r?.text()).catch(()=>null),kod=b64(new TextEncoder().encode(JSON.stringify({e:abone.endpoint,p:b64(abone.getKey('p256dh')),a:b64(abone.getKey('auth')),k:key})));
- const adim=()=>{ekran('Son adım: gönderme kodu','Bu kod yalnız sana ait. Kimseye gönderme, yalnız GitHub’daki gizli kutuya yapıştır.',`<ol><li><button class="ana" id="kod">Kodu kopyala</button></li><li><a href="${GIZLI}" target="_blank" rel="noopener">GitHub’da gizli anahtar sayfasını aç</a></li><li>Value kutusuna yapıştır, <b>Update secret</b>’a bas. Name kutusu çıkarsa oraya HAVA yaz.</li></ol>`);
-  $('kod').onclick=async()=>{try{await navigator.clipboard.writeText(kod);$('kod').textContent='Kopyalandı'}catch{const t=document.createElement('textarea');t.readOnly=true;t.value=kod;t.setAttribute('aria-label','Gönderme kodu');$('kod').replaceWith(t);t.focus();t.select()}}};
- if(!geldi)return adim();
- document.querySelector('#models').closest('section').after(el);ekran('Bildirimler açık',`Her gün 07:50 ve 12:30’da gelir. Son bildirim: ${fmt(geldi/1000,{day:'numeric',month:'long'})}, ${clock(geldi/1000)}.`,'<button id="yine">Gönderme kodunu göster</button>');$('yine').onclick=adim}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('push').querySelector('ol'))caches.open('bildirim').then(k=>k.match('geldi')).then(r=>r&&bildirim()).catch(()=>{})});
+   await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:new Uint8Array([4,...un(key.x),...un(key.y)])});bildirim()}catch{bildirim('Açılamadı, yeniden dene.')}};return}
+ // Her açılışta kayıt tazelenir; kayıtlıysa gönderici bir şey yapmaz.
+ if(store.get('kayit',null)!==abone.endpoint)ekran('Bildirimler','Kaydediliyor…');
+ try{const r=await fetch(SUNUCU+'/kayit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({e:abone.endpoint,p:b64(abone.getKey('p256dh')),a:b64(abone.getKey('auth')),k:key}),signal:AbortSignal.timeout(30000)});if(!r.ok)throw 0;store.set('kayit',abone.endpoint)}
+ catch{if(store.get('kayit',null)!==abone.endpoint){ekran('Bildirimler','Kayıt tamamlanamadı. İnternetini kontrol edip yeniden dene.','<button class="ana" id="tekrar">Yeniden dene</button>');$('tekrar').onclick=()=>bildirim();return}}
+ document.querySelector('#models').closest('section').after(el);ekran('Bildirimler açık','Her gün 07:50 ve 12:30’da gelir.')}
 scene(1,1);draw();refresh(true);
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').then(()=>bildirim(),()=>{});else bildirim();
 }</script></body></html>

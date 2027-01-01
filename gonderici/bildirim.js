@@ -1,4 +1,4 @@
-// Bildirim metni. Hem uygulamanın arka plan betiği hem de GitHub'daki gönderici kullanır.
+// Bildirim metni. Hem uygulamanın arka plan betiği hem de Cloudflare'deki gönderici kullanır.
 globalThis.havaBildirim={
  ana:{name:'İstanbul',lat:41.01,lon:28.98},
  url:p=>`https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(2)}&longitude=${p.lon.toFixed(2)}&timezone=auto&timeformat=unixtime&forecast_days=2&hourly=temperature_2m,weather_code,precipitation_probability,precipitation,wind_gusts_10m&daily=weather_code,temperature_2m_max,temperature_2m_min`,

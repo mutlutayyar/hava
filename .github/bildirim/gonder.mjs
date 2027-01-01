@@ -16,7 +16,7 @@ const sifrele=(metin,ua,auth)=>{const e=crypto.createECDH('prime256v1'),as=e.gen
 const jwt=()=>{const q=u(JSON.stringify({typ:'JWT',alg:'ES256'}))+'.'+u(JSON.stringify({aud:host.origin,exp:Math.floor(Date.now()/1000)+12*3600,sub:'https://mutlutayyar.github.io/hava/'}));
  return q+'.'+u(crypto.sign('sha256',Buffer.from(q),{key:crypto.createPrivateKey({key:{kty:'EC',crv:'P-256',x:s.k.x,y:s.k.y,d:s.k.d},format:'jwk'}),dsaEncoding:'ieee-p1363'}))};
 const pub=u(Buffer.concat([Buffer.from([4]),b(s.k.x),b(s.k.y)]));
-for(let i=0;;i++){let r;try{r=await fetch(s.e,{method:'POST',headers:{TTL:'10800',Urgency:'high',Topic:TUR,'Content-Encoding':'aes128gcm','Content-Type':'application/octet-stream',Authorization:`vapid t=${jwt()}, k=${pub}`},body:sifrele(JSON.stringify({k:TUR,...m}),b(s.p),b(s.a)),signal:AbortSignal.timeout(20000)})}catch{r={status:0,text:async()=>''}}
+for(let i=0;;i++){let r;try{r=await fetch(s.e,{method:'POST',headers:{TTL:'10800',Urgency:'high','Content-Encoding':'aes128gcm','Content-Type':'application/octet-stream',Authorization:`vapid t=${jwt()}, k=${pub}`},body:sifrele(JSON.stringify({k:TUR,...m}),b(s.p),b(s.a)),signal:AbortSignal.timeout(20000)})}catch{r={status:0,text:async()=>''}}
  if(r.status>=200&&r.status<300){console.log('Gönderildi.');break}
  const neden=((await r.text()).match(/"reason"\s*:\s*"(\w+)"/)||[])[1]||'';
  if((r.status&&r.status<500&&r.status!==429)||i>=3){console.error('Gönderilemedi:',r.status,neden,[404,410].includes(r.status)?'Uygulama silinmiş ya da bildirim kapatılmış. Uygulamadan yeni kod al.':'');process.exit(1)}

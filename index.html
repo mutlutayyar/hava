@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
-<title>Hava</title>
+<title>Weather for MCT</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Hava"><meta name="theme-color" content="#1b2436">
+<meta name="apple-mobile-web-app-title" content="Weather for MCT"><meta name="theme-color" content="#1b2436">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="ufuk-180.png"><link rel="icon" href="ufuk-512.png">
 <style>@font-face{font-family:Manrope;font-weight:200 800;font-display:swap;src:url(manrope-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
 @font-face{font-family:Manrope;font-weight:200 800;font-display:swap;src:url(manrope-latin-ext.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1EFF}
@@ -62,6 +62,7 @@ dialog{border:0;color:var(--ink);background:radial-gradient(90% 40% at 100% 0,#b
 [data-sky=sunny] nav button[aria-current=true]{background:#1f2c3f;color:#fff}
 dialog{--ink:#fff;--soft:#ffffffd9;--line:#ffffff2b}
 [data-sky=sunny] #sky:after{opacity:.4}
+#push .ana{background:var(--ink);color:#1b2436;border-radius:22px;padding:0 20px;font-weight:600}[data-sky=sunny] #push .ana{color:#fff}#push ol{margin:0;padding-left:22px}#push li{padding:6px 0;line-height:1.5}#push a{color:inherit;display:inline-block;padding:10px 0}#push #yine{text-decoration:underline;text-align:left}#push textarea{width:100%;height:80px;border-radius:14px;border:1px solid var(--line);background:#ffffff24;color:inherit;font-size:16px}#push button:disabled{opacity:.6}
 </style></head><body>
 <div id="sky" aria-hidden="true"><canvas id="live"></canvas></div>
 <main>
@@ -69,6 +70,7 @@ dialog{--ink:#fff;--soft:#ffffffd9;--line:#ffffff2b}
 <div id="body" hidden>
 <section id="curve"><div class="ct"><div><h2>Sıcaklık</h2><p id="range"></p></div><p id="at"></p></div><div id="plot"></div></section>
 <div id="tiles"></div>
+<section id="push" aria-live="polite" hidden></section>
 <section><h2>Saat saat</h2><div id="hours" class="x" tabindex="0"></div></section>
 <section><h2>15 gün</h2><div id="days" class="x"></div><div id="more" hidden></div></section>
 <section><h2>Gün ışığı</h2><div id="sun"></div></section>
@@ -79,6 +81,7 @@ dialog{--ink:#fff;--soft:#ffffffd9;--line:#ffffff2b}
 </main>
 <nav class="glass" aria-label="Şehirler"><div id="tabs"></div><button id="add" aria-label="Şehir ekle veya sil"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg></button></nav>
 <dialog id="dlg" aria-label="Şehirler"><div class="top"><h2>Şehirler</h2><button id="close">Bitti</button></div><input id="q" type="search" placeholder="Şehir ara" aria-label="Şehir ara" autocomplete="off" enterkeyhint="search"><p id="qmsg" role="status"></p><div id="found"></div><div id="mine"></div></dialog>
+<script src="bildirim.js"></script>
 <script>{
 const $=i=>document.getElementById(i),HOUR=3600,esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -176,7 +179,7 @@ const locate=()=>new Promise((ok,no)=>navigator.geolocation?navigator.geolocatio
 const findMe=async()=>{const {coords:c}=await locate(),lat=+c.latitude.toFixed(2),lon=+c.longitude.toFixed(2);
  if(here&&here.lat===lat&&here.lon===lon&&here.name!=='Konumum')return;
  const g=await getJson(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=tr`).catch(()=>null);
- here={lat,lon,name:g?.locality&&g?.principalSubdivision&&g.locality!==g.principalSubdivision?g.locality+', '+g.principalSubdivision:g?.city||g?.locality||'Konumum'};store.set('here',here);delete cache.here};
+ here={lat,lon,name:g?.locality&&g?.principalSubdivision&&g.locality!==g.principalSubdivision?g.locality+', '+g.principalSubdivision:g?.city||g?.locality||'Konumum'};store.set('here',here);delete cache.here;yerYaz()};
 const strip=(w,i,n,first)=>Array.from({length:n},(_,j)=>i+j).filter(j=>w.h.time[j]).map((j,k)=>`<div class="h"><span>${first&&!k?'Şimdi':fmt(w.h.time[j],{hour:'2-digit',hourCycle:'h23'},w.z)}</span>${icon(w.h.weather_code[j]??3,w.h.is_day[j])}<b>${deg(w.h.temperature_2m[j])}</b><span class="p">${w.h.precipitation_probability[j]>=10?'%'+w.h.precipitation_probability[j]:''}</span></div>`).join('');
 const tabs=()=>{$('tabs').innerHTML=[HERE,...cities].map(c=>`<button data-id="${esc(c.id)}" aria-current="${c.id===sel}">${c.id==='here'?'<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M17.500 2.500L2.500 9l6.500 2 2 6.500z"/></svg>Konum':esc(c.name.split(',')[0])}</button>`).join('');const t=$('tabs'),b=t.querySelector('[aria-current=true]');if(b)t.scrollLeft=b.offsetLeft-t.offsetLeft-60};
 const draw=()=>{tabs();const p=placeOf(sel),w=cache[sel];$('msg').innerHTML=note;$('name').textContent=p?.name??'Konumum';$('body').hidden=!w;
@@ -222,6 +225,28 @@ $('dlg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const {hit,
  else if(del){const [c]=cities.splice(del,1);store.set('cities',cities);mine();if(sel===c.id)pick('here');else tabs()}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(sel==='here'||Date.now()/1000-(cache[sel]?.at??0)>600)});
 setInterval(()=>{if(!document.hidden&&openDay==null)refresh()},300000);
+// Bildirimler: izin bu telefonda açılır, gönderme kodu GitHub'daki gizli anahtara elle yapıştırılır. Kod hiçbir yere gönderilmez.
+const b64=x=>btoa(String.fromCharCode(...new Uint8Array(x))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function yerYaz(){if(here&&'caches' in self)caches.open('bildirim').then(k=>k.put('yer',new Response(JSON.stringify({name:here.name,lat:here.lat,lon:here.lon})))).catch(()=>{})}
+const GIZLI='https://github.com/mutlutayyar/hava/settings/secrets/actions/new';
+async function bildirim(hata=''){const el=$('push'),app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;el.hidden=false;yerYaz();
+ const ekran=(h,p,x='')=>{el.innerHTML=`<h2>${h}</h2>${hata?`<p class="note"><b>${hata}</b></p>`:''}<p class="note">${p}</p>${x}`};
+ if(!app)return ekran('Bildirimler','Sabah 07:50 ve öğlen 12:30 bildirimi için uygulamayı ana ekrana ekle, sonra oradan aç. Safari’de Paylaş’a, sonra Ana Ekrana Ekle’ye dokun.');
+ if(!('Notification' in self&&'PushManager' in self&&'serviceWorker' in navigator))return ekran('Bildirimler','Bu iPhone’da uygulama bildirimi çalışmıyor. iOS 16.4 ya da daha yenisi gerekiyor.');
+ if(Notification.permission==='denied')return ekran('Bildirimler kapalı','Açmak için iPhone’da Ayarlar, Bildirimler, Weather for MCT yolunu izle.');
+ const reg=await navigator.serviceWorker.ready,abone=await reg.pushManager.getSubscription();let key=store.get('anahtar',null);
+ if(!abone||!key||Notification.permission!=='granted'){
+  if(!key){const k=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']),{x,y,d}=await crypto.subtle.exportKey('jwk',k.privateKey);key={x,y,d};store.set('anahtar',key)}
+  ekran('Bildirimler','Her gün 07:50 ve 12:30’da hava durumu bu uygulamadan gelir.','<button class="ana" id="ac">Bildirimleri aç</button>');
+  $('ac').onclick=async()=>{$('ac').disabled=true;try{if(await Notification.requestPermission()!=='granted')return bildirim('İzin verilmedi.');
+   if(abone)await abone.unsubscribe();const un=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+   await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:new Uint8Array([4,...un(key.x),...un(key.y)])});await caches.open('bildirim').then(k=>k.delete('geldi'));bildirim()}catch{bildirim('Açılamadı, yeniden dene.')}};return}
+ const geldi=await caches.open('bildirim').then(k=>k.match('geldi')).then(r=>r?.text()).catch(()=>null),kod=b64(new TextEncoder().encode(JSON.stringify({e:abone.endpoint,p:b64(abone.getKey('p256dh')),a:b64(abone.getKey('auth')),k:key})));
+ const adim=()=>{ekran('Son adım: gönderme kodu','Bu kod yalnız sana ait. Kimseye gönderme, yalnız GitHub’daki gizli kutuya yapıştır.',`<ol><li><button class="ana" id="kod">Kodu kopyala</button></li><li><a href="${GIZLI}" target="_blank" rel="noopener">GitHub’da gizli anahtar sayfasını aç</a></li><li>Name kutusuna <b>HAVA</b> yaz, Secret kutusuna yapıştır, Add secret’a dokun.</li></ol>`);
+  $('kod').onclick=async()=>{try{await navigator.clipboard.writeText(kod);$('kod').textContent='Kopyalandı'}catch{const t=document.createElement('textarea');t.readOnly=true;t.value=kod;t.setAttribute('aria-label','Gönderme kodu');$('kod').replaceWith(t);t.focus();t.select()}}};
+ if(!geldi)return adim();
+ document.querySelector('#models').closest('section').after(el);ekran('Bildirimler açık',`Her gün 07:50 ve 12:30’da gelir. Son bildirim: ${fmt(geldi/1000,{day:'numeric',month:'long'})}, ${clock(geldi/1000)}.`,'<button id="yine">Gönderme kodunu göster</button>');$('yine').onclick=adim}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('push').querySelector('ol'))caches.open('bildirim').then(k=>k.match('geldi')).then(r=>r&&bildirim()).catch(()=>{})});
 scene(1,1);draw();refresh(true);
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').then(()=>bildirim(),()=>{});else bildirim();
 }</script></body></html>
